@@ -82,13 +82,15 @@ Remove the `latest` packages from the local cache when you're done
 
 ## Formatting and spelling
 
-- Format with **clang-format 21.1.8**, the version CI pins, through
-  `pre-commit run -a` (or `--files <changed files>`) where the repo has a
-  `.pre-commit-config.yaml`. Don't use a newer toolchain's clang-format:
-  LLVM 23's moves enum braces and rewraps lines that CI's 21.1.8 leaves
+- libhal formats with the **latest clang-format release**, pinned in each
+  repo's `.pre-commit-config.yaml` (`mirrors-clang-format`). Format through
+  `pre-commit run -a` (or `--files <changed files>`), so you run the same
+  version CI checks with. A different version can reformat lines CI leaves
   alone.
-- Where a repo has no pre-commit config, use `git clang-format` with the
-  21.1.8 binary, so only changed lines are touched.
+- When a new clang-format release comes out, bump the pin in every repo
+  that has one, reformat, and open those pull requests together.
+- Where a repo has no pre-commit config, run `git clang-format` with the
+  same version, so only changed lines are touched.
 - clang-format can wrap a long `// NOLINT(...)` comment and break it. Put
   the comment on the line before as `// NOLINTNEXTLINE(...)`.
 - Add real words cspell doesn't know to `cspell.json`; don't suppress it.
