@@ -1,0 +1,9 @@
+{
+  "name": "libhal",
+  "description": "Style rules, build and test workflow, hardware testing and pull request conventions for libhal repositories",
+  "author": {
+    "name": "libhal"
+  },
+  "homepage": "https://github.com/libhal/agent-config",
+  "license": "Apache-2.0"
+}

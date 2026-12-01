@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "libhal",
+  "description": "Agent skills for contributing to the libhal organization",
+  "owner": {
+    "name": "libhal"
+  },
+  "plugins": [
+    {
+      "name": "libhal",
+      "description": "Style rules, build and test workflow, hardware testing and pull request conventions for libhal repositories",
+      "source": "./plugins/libhal",
+      "category": "development",
+      "homepage": "https://github.com/libhal/agent-config"
+    }
+  ]
+}
