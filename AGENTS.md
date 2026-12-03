@@ -272,7 +272,9 @@ Always format via `pre-commit run -a` / clang-format — never hand-format.
   fails the commit/CI on undocumented public symbols. Document *why/what*,
   not *how*. Style: `/** @brief ... @param p_x ... @return ... @throws
   hal::xxx ... */`, plus `@ingroup`/`@defgroup`, `@tparam`, `@note`,
-  `@deprecated` as needed.
+  `@deprecated` as needed. Every driver and most public classes include a
+  usage example in their class comment, and so does any function that is
+  hard to use correctly from its signature alone (see the `style` skill).
 - **Restrictions, org-wide:**
   - Avoid macros almost entirely.
   - **Never `#include <iostream>`** in library code (unconditional ~150 kB

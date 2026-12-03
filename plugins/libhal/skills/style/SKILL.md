@@ -28,6 +28,38 @@ a link.
 - **Blank line before a list.** Put an empty ` *` line between the sentence
   that introduces a list and its first `- ` item.
 
+- **Usage examples.** Every driver, and most other public classes, show how
+  to use them in their class comment: after the description, a `Usage:` line
+  and a short fenced `cpp` code block that constructs the object with its
+  dependencies and makes the common calls. Settings structs, exception types
+  and small value types whose use is clear from their members don't need one.
+
+  ````cpp
+  /**
+   * @brief Driver for the TCA9548A 8-channel I2C multiplexer
+   *
+   * ...
+   *
+   * Usage:
+   *
+   * ```cpp
+   * hal::no_op_lock lock;  // everything runs in one context
+   * hal::expander::tca9548a mux(i2c, lock);
+   * hal::expander::tca9548a::i2c bus2(mux, 0b0000'0100);
+   * // Pass bus2 to a device driver in place of the upstream I2C bus.
+   * ```
+   */
+  ````
+
+  Give a function its own example when its signature and description aren't
+  enough to use it correctly: calls that must happen in a set order, a
+  parameter that needs setup (a bitmask, a callback, a lock that must differ
+  from another lock), or several objects that must be set up together. Show
+  a setup rule as an example rather than explaining it in prose.
+
+  Examples must match the real API. Copy them from a demo or test that
+  compiles, and update them when the API changes.
+
 ## Naming
 
 - **Follow the standard's vocabulary.** If the C++ standard library has a
