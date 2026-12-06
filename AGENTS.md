@@ -275,6 +275,18 @@ Always format via `pre-commit run -a` / clang-format — never hand-format.
   `@deprecated` as needed. Every driver and most public classes include a
   usage example in their class comment, and so does any function that is
   hard to use correctly from its signature alone (see the `style` skill).
+- **Comments describe the code as it is now.** Write for someone reading
+  the file for the first time, with no knowledge of its history or of the
+  conversation that produced the change. Don't mention removed code, old
+  approaches, or what the code no longer does ("no longer depends on X",
+  "used to need Y", "instead of the old Z"). That belongs in the commit
+  message or PR description. If a reader couldn't tell from the file why a
+  comment exists, delete or rewrite it.
+- **Write comments and docs in plain, professional prose.** State what the
+  code does and why, then stop. Leave out persuasive patterns: lists of
+  negatives ("no allocation, no locks, no surprises"), "not X, but Y"
+  contrasts, rhetorical setups, and stacked justifications. One clear
+  reason beats three.
 - **Restrictions, org-wide:**
   - Avoid macros almost entirely.
   - **Never `#include <iostream>`** in library code (unconditional ~150 kB
