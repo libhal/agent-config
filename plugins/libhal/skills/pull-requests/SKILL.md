@@ -1,6 +1,6 @@
 ---
 name: pull-requests
-description: How libhal commits, pull requests and releases work - commit subjects with version keywords, squash merges, stacked pull requests, writing the description, CI cost, and when releases are cut. Use before committing, opening or updating a pull request in a libhal repository.
+description: How libhal commits, pull requests and releases work - commit subjects with version keywords, squash merges, stacked pull requests, writing the description, CI cost, when releases are cut, and deleting branches after a merge. Use before committing, opening or updating a pull request in a libhal repository.
 ---
 
 # Commits, pull requests and releases
@@ -43,6 +43,31 @@ Subject format: `<gitmoji> (<keyword>) <version dir> <summary>`, for example
   upstream release exists, and raise each dependent's version floor to it.
   Version ranges pick up the new alpha immediately, so a dependent's
   default branch stops building until its pull request merges.
+
+## After a merge, delete the branch
+
+Once a pull request merges, delete its branch and any worktree that holds
+it, both on GitHub and in local clones. Do this whenever you learn of a
+merge, not only when asked.
+
+- **What counts as merged:** squash merges leave the branch's commits out of
+  `main`, so `git branch --merged` misses them. A branch is merged if a
+  merged pull request's head contains its tip
+  (`gh pr list --state merged --json headRefName,headRefOid`, then
+  `git merge-base --is-ancestor <tip> <pr head>`), or if `main` contains its
+  tip. A tip that isn't in either has work that would be lost: keep it.
+- **Keep** the default and protected branches, any branch an open pull
+  request uses as its head or base (stacks), branches with no merged pull
+  request, and other people's branches.
+- **Remote:** org repos set `delete_branch_on_merge`, so GitHub deletes the
+  head branch itself. Delete it with `git push origin --delete <branch>`
+  only where that setting is off.
+- **Local:** remove the worktree first with `git worktree remove <path>`,
+  which refuses one with uncommitted changes; don't delete its directory by
+  hand. Then `git branch -D <branch>`: `-D` is needed because squash-merged
+  commits aren't in `main`. Finish with `git worktree prune`.
+- If the clone's own checkout is on a merged branch and has no uncommitted
+  changes, switch it to `main` and fast-forward before deleting.
 
 ## The description
 
