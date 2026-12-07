@@ -500,6 +500,12 @@ Always format via `pre-commit run -a` / clang-format — never hand-format.
   (not built to execute) automatically when cross-compiling. Simply execute
   `conan build . -pr:a hal/tc/<insert_toolchain>`. Skip adding the profile to
   build for the current machine.
+- **Benchmarks on hardware run at two clock speeds.** Always measure at the
+  MCU's maximum clock, as the demos configure it (72 MHz on the STM32F103),
+  because that's how most systems run. Also measure at the reset clock (8 MHz
+  on the STM32F103), where flash has no wait states, to show how much of a
+  difference comes from code layout and wait states. Report both, maximum
+  first.
 
 ## CI, versioning, and contribution process
 
