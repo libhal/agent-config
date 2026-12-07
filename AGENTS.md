@@ -555,6 +555,10 @@ Always format via `pre-commit run -a` / clang-format — never hand-format.
   have an associated issue (exceptions for typo/doc fixes or removing
   unnecessary headers). No CODEOWNERS files exist in this org. No issue/PR
   templates exist either — don't assume any.
+- **Delete merged branches:** after a pull request merges, delete its
+  branch and worktree locally and, where GitHub doesn't do it on merge,
+  remotely. Squash merges mean "merged" is judged by the merged pull
+  request's head, not `git branch --merged`; see the `pull-requests` skill.
 - **License header** — Apache-2.0, prepended to essentially every source/
   config file:
   ```
