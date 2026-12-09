@@ -530,6 +530,11 @@ Always format via `pre-commit run -a` / clang-format — never hand-format.
     improvements, or *any* change under `include/libhal/experimental/`
     (that directory is explicitly exempt from API/ABI stability guarantees
     regardless of change size).
+  - **Keywords are only for shipped code:** the modules, sources, headers
+    and build files that make up the package other projects use. Changes to
+    `demos/`, tests, benchmarks, docs, CI or scripts never get `(patch)` or
+    `(minor)`, even when they fix a bug or speed something up. Demos only
+    show how the library works, so changing them releases nothing.
   - **No `(major)` keyword** (decided 2026-10; it fails the release run).
     Major versions — an intentional API/ABI break or **behavior change**,
     meant to be rare — are started by hand: publish the new line's first

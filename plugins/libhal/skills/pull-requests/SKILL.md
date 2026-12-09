@@ -18,6 +18,12 @@ Subject format: `<gitmoji> (<keyword>) <version dir> <summary>`, for example
 - `(patch)`: a fix, a size or speed improvement, or any change under
   `experimental/`.
 - No keyword: no release (docs, CI, refactors that change nothing shipped).
+- **Only shipped code gets `(patch)` or `(minor)`.** That means code in the
+  package that other projects build against: modules, sources, headers and
+  the build files that produce the library. Demos, tests, benchmarks, docs,
+  CI and scripts never get a keyword, even for a fix or a speedup. Demos show
+  how the library works; changing them changes nothing a user gets. A pull
+  request that only touches `demos/` has no keyword.
 - **There is no `(major)` keyword** in repos on the shared `ci`
   `semantic_release.yml`; it fails the release. A maintainer starts a new
   major line by publishing its first tag by hand.
