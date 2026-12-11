@@ -275,6 +275,10 @@ Always format via `pre-commit run -a` / clang-format — never hand-format.
   `@deprecated` as needed. Every driver and most public classes include a
   usage example in their class comment, and so does any function that is
   hard to use correctly from its signature alone (see the `style` skill).
+- **Drivers cite their datasheet.** Each register address and bit constant
+  says what it does and links to its section and page in the datasheet,
+  and so does code that relies on unusual hardware behavior (see the
+  `style` skill).
 - **Comments describe the code as it is now.** Write for someone reading
   the file for the first time, with no knowledge of its history or of the
   conversation that produced the change. Don't mention removed code, old
