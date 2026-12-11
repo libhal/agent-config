@@ -175,3 +175,52 @@ succeeds silently.
 - **Link vendor PDFs, don't commit them.** ST, NXP and Arm don't grant a
   redistribution right. Cite documents by number, revision and section in
   code (for example "RM0008 Rev 21, 9.2.1").
+- **Every register and bit constant cites the datasheet.** A reader should
+  be able to check each value against the datasheet without searching it.
+  - Above the register constants, name the document with its number,
+    revision and date, and link it.
+  - Give each register address and bit constant a `///` comment that says
+    what it is and what it does, in plain words, using the datasheet's
+    name for it. End the comment with the section or table and a link to
+    the page (`#page=N` opens a PDF at that page). Constants that share a
+    table can point to the first one.
+  - Where code depends on hardware behavior a reader wouldn't guess (a
+    register that updates one byte at a time, a conversion time, a reserved
+    bit that must be kept), explain the behavior next to that code and
+    cite its section and page. When a write sets several bits, list what
+    each one does.
+  - Add a link to the datasheet at the end of the driver's class comment.
+  - Page numbers are the PDF's page numbers, for the revision you name.
+    Check them against the document; don't guess.
+  - If the vendor doesn't serve the PDF at a stable URL, link the product
+    page, and still give the document number, revision, section and page.
+
+  ```cpp
+  // TMP102 datasheet, SBOS397I (June 2024):
+  // https://www.ti.com/lit/ds/symlink/tmp102.pdf
+  namespace {
+  /// Pointer register value that selects the read-only temperature register.
+  /// Section 6.5.1, Table 6-7:
+  /// https://www.ti.com/lit/ds/symlink/tmp102.pdf#page=16
+  constexpr hal::byte temperature_register = 0x00;
+  /// SD, bit 0 of the configuration register's first byte. 1 shuts down
+  /// everything but the I2C interface once the current conversion finishes, so
+  /// the sensor draws under 0.5 µA. Section 6.5.3.1, Table 6-10:
+  /// https://www.ti.com/lit/ds/symlink/tmp102.pdf#page=17
+  constexpr hal::byte shutdown = 0b0000'0001;
+  }  // namespace
+
+  tmp102::tmp102(hal::ref<hal::i2c> p_i2c, hal::byte p_address)
+    : m_i2c(p_i2c)
+    , m_address(p_address)
+  {
+    // The configuration register is two bytes, and the sensor updates its
+    // registers one byte at a time (section 6.5.3, Tables 6-10 and 6-11:
+    // https://www.ti.com/lit/ds/symlink/tmp102.pdf#page=17). So this writes
+    // only the first byte, with SD = 1 and every other bit 0:
+    //
+    // - OS = 0: no conversion yet.
+    // - R1 and R0 are read only, so writing 0 to them does nothing.
+    // ...
+  }
+  ```
