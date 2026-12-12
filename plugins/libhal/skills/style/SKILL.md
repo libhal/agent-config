@@ -188,7 +188,8 @@ succeeds silently.
     `magnetometer_data`. Describe the register, not what this driver
     happens to use it for.
   - If the name clashes with a member function, add a word that keeps it
-    accurate, such as `sleep_bit` next to `sleep()`.
+    accurate: `sleep_bit` next to `sleep()`, or
+    `accelerometer_full_scale_select` next to `accelerometer_full_scale()`.
 - **Document register constants briefly.**
   - Above the constants, name the datasheet by number and revision, and
     link it once.
@@ -214,7 +215,7 @@ succeeds silently.
 - **End the driver's class comment with a link to its datasheet.**
 
   ```cpp
-  // Register names and addresses come from the ICM-20948 datasheet,
+  // Register names, addresses and fields match the ICM-20948 datasheet,
   // DS-000189 revision 1.3. Search it for a register's name to find its page:
   // https://cdn.sparkfun.com/assets/7/f/e/c/d/DS-000189-ICM-20948-v1.3.pdf
   namespace {
@@ -235,7 +236,7 @@ succeeds silently.
   // HXL, the first of six data registers
   constexpr hal::byte magnetometer_data = 0x11;
   // CNTL2
-  constexpr hal::byte magnetometer_control = 0x31;
+  constexpr hal::byte magnetometer_control_2 = 0x31;
   }  // namespace
 
   hal::magnetometer::read_t icm20948::magnetic_field()
