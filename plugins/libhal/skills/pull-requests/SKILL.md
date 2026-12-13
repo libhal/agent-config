@@ -90,6 +90,42 @@ Write for someone who only wants to understand the change:
 - Aim for about a page, even for a large pull request. Implementation
   walk-throughs belong in code comments.
 
+Use this shape so descriptions across the org read the same way. Drop the
+sections that don't apply.
+
+1. **Opening paragraph, no heading.** One to three sentences: what the pull
+   request adds or fixes, and where it fits. Name the pull requests it's
+   stacked on or builds on (`#65`, `libhal/libhal#292`) and any release it
+   requires ("requires libhal 5.0.0-alpha.35, for `hal::nanokelvin`").
+2. **A `> [!WARNING]` callout** when the code hasn't run on hardware, saying
+   what was checked instead ("host tests pass and the demo cross-builds for
+   stm32f103c8").
+3. **Usage first.** A short code block, with comments showing what each line
+   does or returns, before any explanation.
+4. **Behavior sections with `##` headings**, named for the content: "Why a
+   helper", "API", "Mapping", "Conversions", "Feedback". Use a table when
+   several things map to several others: interface call to command,
+   failure to exception, field to units. Put the API signature in a code
+   block, then a list of its rules.
+5. **Lists with bold lead-ins**: `- **Integer promotion:** for a u8 ...`.
+   One point per item, in plain sentences.
+6. **"Other changes"** for anything a reviewer would otherwise find by
+   surprise in the diff: helpers, test fixtures, demo changes, renames.
+7. **"Tests"**: how many tests are new and what each covers, the totals
+   ("27 tests, 86 assertions"), and that clang-tidy is clean. Name
+   compile checks separately.
+8. **"Size"** (or "Demo and size"): absolute numbers with the target, build
+   type and toolchain ("`rmd_drc` demo, STM32F103C8, MinSizeRel, LLVM 23:
+   28,292 B"). Growth over the base branch is fine ("28,292 B to 28,760 B,
+   +468 B"), with what the growth covers and whether soft float is linked.
+9. **What's left**, last: follow-ups, what other code can switch once this
+   is released, what still needs hardware.
+
+Write numbers with separators and units (`2,048`, `33 A`, `µ°/s`). Cite
+standards and datasheets by name and section, with a link. Every number in
+the description comes from a build or measurement of the pushed code;
+update the description after each push that changes one.
+
 If `gh pr edit` fails with a "Projects (classic) is being deprecated"
 GraphQL error, edit through the REST API:
 `gh api -X PATCH repos/libhal/<repo>/pulls/<n> -f title=... -F body=@body.md`.
