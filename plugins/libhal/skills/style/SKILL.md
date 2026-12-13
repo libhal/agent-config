@@ -94,14 +94,24 @@ a link.
   // -2,048 to 2,048 is -33 A to 33 A.
   constexpr hal::i64 full_scale_steps = 2'048;
   constexpr hal::microamperes full_scale = 33 * mp_units::si::ampere;
-  constexpr hal::microdegrees angle_step =
-    1 * mp_units::si::centi<mp_units::angular::degree>;
+  constexpr hal::microdegrees angle_step = 1 * centidegree;
   ```
 
   Check the size afterwards. If mp-units arithmetic ends up running at run
   time, fold it into a `constexpr` quantity. For example,
   `ice_point + delta<degree_Celsius>(reading)` cost 168 B on the STM32F103.
   A `constexpr` 0 °C plus `reading * one_degree` cost nothing extra.
+- **Name the mp-units units a driver builds for itself.** A prefixed or
+  derived unit that a protocol needs, like the 0.01° step above, gets a
+  short name, so the lines that use it stay readable. mp-units units are
+  `constexpr` objects, not types, so name them with `constexpr auto`, not
+  `using`. Follow "Constants next to their use" for where the name goes.
+
+  ```cpp
+  constexpr auto degree = mp_units::angular::degree;
+  constexpr auto centidegree = mp_units::si::centi<degree>;
+  constexpr auto decivolt = mp_units::si::deci<mp_units::si::volt>;
+  ```
 - **Settings structs and enums nest inside their driver class**, not at
   namespace scope. (Exception: a nested struct with default member
   initializers can't be the default argument of its enclosing class's own
