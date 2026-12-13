@@ -130,6 +130,9 @@ a link.
   when the device's own units are useful too.
   `hal::usb::setup_packet` is the model: it keeps the 8 bytes the host
   sent, and `request()`, `value()`, `index()` and `length()` read them.
+  Decode when the data arrives only when each reply must be acted on or
+  accumulated, such as a safety cutoff or counting encoder wraps, because
+  the latest bytes alone lose that history.
 
   ```cpp
   struct feedback_t
