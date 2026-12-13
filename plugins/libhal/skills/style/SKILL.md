@@ -121,6 +121,29 @@ a link.
   the compare registers cost 120 B of flash to save 20 B of RAM, and lost
   precision after a frequency change. Measure both ways before removing a
   field.
+- **Keep received data as the bytes that arrived, and decode on read.** A
+  struct that holds a device's replies or a protocol packet stores the raw
+  bytes, plus a little metadata such as a reply count. Member functions
+  pull each field out when called. Whatever stores the data, often an
+  interrupt, only copies bytes, so callers pay only for the fields they
+  read. Name the decoded getter after the field, and add `raw_<field>()`
+  when the device's own units are useful too.
+  `hal::usb::setup_packet` is the model: it keeps the 8 bytes the host
+  sent, and `request()`, `value()`, `index()` and `length()` read them.
+  Decode when the data arrives only when each reply must be acted on or
+  accumulated, such as a safety cutoff or counting encoder wraps, because
+  the latest bytes alone lose that history.
+
+  ```cpp
+  struct feedback_t
+  {
+    hal::u32 replies = 0;
+    std::array<hal::byte, 7> status_2_reply{};
+
+    hal::microdegrees_per_second speed() const;  // decodes and converts
+    hal::i16 raw_speed() const;                  // decodes only
+  };
+  ```
 
 ## Locking: drivers that hand out several objects
 
