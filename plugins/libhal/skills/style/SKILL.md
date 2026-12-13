@@ -83,6 +83,25 @@ a link.
   declared inside that function. Namespace scope is only for constants that
   several functions share, or that namespace-scope objects need, and then
   directly above the first use.
+- **Derive constants from their source values.** Write the numbers the
+  datasheet or protocol gives, such as 2,048 steps for 33 A, or a 0.01°
+  step. Let `constexpr` code and mp-units work out the rest. Don't compute
+  a product, ratio or unit conversion by hand and paste the result in: a
+  reader can't check `515'625` against the datasheet, but can check 33 A
+  and 2,048.
+
+  ```cpp
+  // -2,048 to 2,048 is -33 A to 33 A.
+  constexpr hal::i64 full_scale_steps = 2'048;
+  constexpr hal::microamperes full_scale = 33 * mp_units::si::ampere;
+  constexpr hal::microdegrees angle_step =
+    1 * mp_units::si::centi<mp_units::angular::degree>;
+  ```
+
+  Check the size afterwards. If mp-units arithmetic ends up running at run
+  time, fold it into a `constexpr` quantity. For example,
+  `ice_point + delta<degree_Celsius>(reading)` cost 168 B on the STM32F103.
+  A `constexpr` 0 °C plus `reading * one_degree` cost nothing extra.
 - **Settings structs and enums nest inside their driver class**, not at
   namespace scope. (Exception: a nested struct with default member
   initializers can't be the default argument of its enclosing class's own
