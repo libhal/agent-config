@@ -112,6 +112,7 @@ a link.
   constexpr auto centidegree = mp_units::si::centi<degree>;
   constexpr auto decivolt = mp_units::si::deci<mp_units::si::volt>;
   ```
+
 - **Settings structs and enums nest inside their driver class**, not at
   namespace scope. (Exception: a nested struct with default member
   initializers can't be the default argument of its enclosing class's own
