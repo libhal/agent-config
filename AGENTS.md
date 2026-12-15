@@ -279,9 +279,9 @@ Always format via `pre-commit run -a` / clang-format — never hand-format.
   datasheet's name when it explains itself (`PWR_MGMT_1` becomes
   `power_management_1`), and a descriptive name when it doesn't (`WIA2`
   becomes `magnetometer_device_id`). Each constant's comment gives the
-  datasheet name and page, the file links the datasheet once, and code
-  that relies on unusual hardware behavior cites its section and page (see
-  the `style` skill).
+  datasheet name, section and page, the file links the datasheet once, and
+  code that relies on unusual hardware behavior cites its section and page
+  too (see the `style` skill).
 - **Comments describe the code as it is now.** Write for someone reading
   the file for the first time, with no knowledge of its history or of the
   conversation that produced the change. Don't mention removed code, old

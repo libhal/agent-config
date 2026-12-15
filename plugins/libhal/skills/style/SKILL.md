@@ -193,11 +193,16 @@ succeeds silently.
 - **Document register constants briefly.**
   - Above the constants, name the datasheet by number and revision, and
     link it once.
-  - Put the datasheet's name and page in a `//` comment above each
-    constant, such as `// PWR_MGMT_1 (ICM-20948 datasheet page 37)`, so a
-    reader can look it up. The page is the one that describes the register
-    or field. Add more only when the name and value don't say enough, such
-    as the first of several data registers, or why a value is chosen. The
+  - Put the register's datasheet name, section and page in a `//` comment
+    above each constant, such as `// PWR_MGMT_1 (section 8.4, page 37)`.
+    Cite the section and page that describe the register or field, not a
+    summary table. The section still finds the register when a reader has
+    another revision of the document.
+  - When a file cites more than one document, start each citation with the
+    document number the header gives, such as
+    `// USART_CR1 (RM0008 section 27.6.4, page 821)`.
+  - Add more only when the name and value don't say enough, such as the
+    first of several data registers, or why a value is chosen. The
     datasheet link above the constants is enough; don't link each page.
   - Put each field's mask directly under its register, and group the
     registers under a heading per bank or per device.
@@ -223,21 +228,21 @@ succeeds silently.
   namespace {
   // User bank 0
 
-  // WHO_AM_I (ICM-20948 datasheet page 36)
+  // WHO_AM_I (section 8.1, page 36)
   constexpr icm20948_register who_am_i{ .bank = 0, .address = 0x00 };
-  // PWR_MGMT_1 (ICM-20948 datasheet page 37)
+  // PWR_MGMT_1 (section 8.4, page 37)
   constexpr icm20948_register power_management_1{ .bank = 0, .address = 0x06 };
-  // SLEEP (ICM-20948 datasheet page 37)
+  // SLEEP (section 8.4, page 37)
   constexpr auto sleep_bit = hal::bit_mask::from<6>();
 
   // AK09916 magnetometer, at a fixed address once bypass connects it to the
   // host's bus
   constexpr hal::byte magnetometer_address = 0x0C;
-  // WIA2 (ICM-20948 datasheet page 78)
+  // WIA2 (section 13.1, page 78)
   constexpr hal::byte magnetometer_device_id = 0x01;
-  // HXL, the first of six data registers (ICM-20948 datasheet page 78)
+  // HXL, the first of six data registers (section 13.3, page 78)
   constexpr hal::byte magnetometer_data = 0x11;
-  // CNTL2 (ICM-20948 datasheet page 79)
+  // CNTL2 (section 13.5, page 79)
   constexpr hal::byte magnetometer_control_2 = 0x31;
   }  // namespace
 
