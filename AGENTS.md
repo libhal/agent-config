@@ -254,10 +254,10 @@ Always format via `pre-commit run -a` / clang-format — never hand-format.
   Function parameters prefixed `p_`.
 - Prefer full words over abbreviations, *except* well-known hardware/
   protocol abbreviations (`i2c`, `spi`, `uart`, `can`, `usb`, `dma`, `adc`,
-  `dac`, `pwm`, `gpio`, `irq`, `isr`, `mcu`) and datasheet register names
-  (`CR1`, `PCLKDIV`) which must match the datasheet verbatim. Add
-  legitimate-but-unknown terms to `cspell.json` rather than suppressing the
-  spellcheck.
+  `dac`, `pwm`, `gpio`, `irq`, `isr`, `mcu`) and the register names in
+  memory-mapped register maps (`CR1`, `PCLKDIV`), which must match the
+  datasheet verbatim. Add legitimate-but-unknown terms to `cspell.json`
+  rather than suppressing the spellcheck.
 - **Formatting:** `.clang-format` is Mozilla-based, `ColumnLimit: 80`,
   2-space indent, no tabs, `QualifierAlignment: Right` (e.g. `void const*`,
   not `const void*`), `FixNamespaceComments: true` (i.e. `}  // namespace
@@ -275,6 +275,13 @@ Always format via `pre-commit run -a` / clang-format — never hand-format.
   `@deprecated` as needed. Every driver and most public classes include a
   usage example in their class comment, and so does any function that is
   hard to use correctly from its signature alone (see the `style` skill).
+- **Device drivers name register constants for what they are.** Use the
+  datasheet's name when it explains itself (`PWR_MGMT_1` becomes
+  `power_management_1`), and a descriptive name when it doesn't (`WIA2`
+  becomes `magnetometer_device_id`). Each constant's comment gives the
+  datasheet name, section and page, the file links the datasheet once, and
+  code that relies on unusual hardware behavior cites its section and page
+  too (see the `style` skill).
 - **Comments describe the code as it is now.** Write for someone reading
   the file for the first time, with no knowledge of its history or of the
   conversation that produced the change. Don't mention removed code, old

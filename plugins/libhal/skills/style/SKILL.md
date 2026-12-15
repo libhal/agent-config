@@ -228,3 +228,83 @@ succeeds silently.
 - **Link vendor PDFs, don't commit them.** ST, NXP and Arm don't grant a
   redistribution right. Cite documents by number, revision and section in
   code (for example "RM0008 Rev 21, 9.2.1").
+- **Register constants are named for what they are.** This covers the
+  register addresses, bit fields and values that a device driver keeps in
+  its `.cpp`. (Memory-mapped register maps in platform libraries keep the
+  datasheet's names verbatim; see AGENTS.md.)
+  - When the datasheet's name explains itself, use it in our style:
+    `PWR_MGMT_1` becomes `power_management_1`, `SLEEP` becomes `sleep`,
+    `ACCEL_FS_SEL` becomes `accelerometer_full_scale`. Spell out
+    abbreviations, as in all names.
+  - When it doesn't, name what the register is: `WIA2` (the magnetometer's
+    device ID) becomes `magnetometer_device_id`, and `HXL` becomes
+    `magnetometer_data`. Describe the register, not what this driver
+    happens to use it for.
+  - If the name clashes with a member function, add a word that keeps it
+    accurate: `sleep_bit` next to `sleep()`, or
+    `accelerometer_full_scale_select` next to `accelerometer_full_scale()`.
+- **Document register constants briefly.**
+  - Above the constants, name the datasheet by number and revision, and
+    link it once.
+  - Put the register's datasheet name, section and page in a `//` comment
+    above each constant, such as `// PWR_MGMT_1 (section 8.4, page 37)`.
+    Cite the section and page that describe the register or field, not a
+    summary table. The section still finds the register when a reader has
+    another revision of the document.
+  - When a file cites more than one document, start each citation with the
+    document number the header gives, such as
+    `// USART_CR1 (RM0008 section 27.6.4, page 821)`.
+  - Add more only when the name and value don't say enough, such as the
+    first of several data registers, or why a value is chosen. The
+    datasheet link above the constants is enough; don't link each page.
+  - Put each field's mask directly under its register, and group the
+    registers under a heading per bank or per device.
+  - These constants are file-local, so Doxygen never shows them. Use `//`,
+    not `///`.
+- **Explain surprising hardware behavior where the code relies on it.**
+  When code depends on something a reader wouldn't guess (a register that
+  updates one byte at a time, a conversion time, a reserved bit that must
+  be kept, an axis that points the other way), explain it next to that
+  code and cite the section and page. When a write sets several bits, list
+  what each one does.
+  - Page numbers are the PDF's page numbers, for the revision you name.
+    Check them against the document; don't guess. `#page=N` opens a PDF
+    link at that page.
+  - If the vendor doesn't serve the PDF at a stable URL, link the product
+    page, and still give the document number, revision, section and page.
+- **End the driver's class comment with a link to its datasheet.**
+
+  ```cpp
+  // Register names, addresses and fields match the ICM-20948 datasheet,
+  // DS-000189 revision 1.3:
+  // https://cdn.sparkfun.com/assets/7/f/e/c/d/DS-000189-ICM-20948-v1.3.pdf
+  namespace {
+  // User bank 0
+
+  // WHO_AM_I (section 8.1, page 36)
+  constexpr icm20948_register who_am_i{ .bank = 0, .address = 0x00 };
+  // PWR_MGMT_1 (section 8.4, page 37)
+  constexpr icm20948_register power_management_1{ .bank = 0, .address = 0x06 };
+  // SLEEP (section 8.4, page 37)
+  constexpr auto sleep_bit = hal::bit_mask::from<6>();
+
+  // AK09916 magnetometer, at a fixed address once bypass connects it to the
+  // host's bus
+  constexpr hal::byte magnetometer_address = 0x0C;
+  // WIA2 (section 13.1, page 78)
+  constexpr hal::byte magnetometer_device_id = 0x01;
+  // HXL, the first of six data registers (section 13.3, page 78)
+  constexpr hal::byte magnetometer_data = 0x11;
+  // CNTL2 (section 13.5, page 79)
+  constexpr hal::byte magnetometer_control_2 = 0x31;
+  }  // namespace
+
+  hal::magnetometer::read_t icm20948::magnetic_field()
+  {
+    // ...
+    // The AK09916's Y and Z axes point the opposite way to the accelerometer's
+    // and gyroscope's (section 15, page 83:
+    // https://cdn.sparkfun.com/assets/7/f/e/c/d/DS-000189-ICM-20948-v1.3.pdf#page=83)
+    // ...
+  }
+  ```
