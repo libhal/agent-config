@@ -161,15 +161,28 @@ hal::stm32f1::can::transceiver transceiver(can1, receive_buffer);
 Don't put one of the interfaces on the core, and don't inherit from several
 on one class. Constructing an object links every virtual function of its
 class, called or not, so every application pays for the interfaces on the
-core. The STM32F103 CAN driver, as the whole application's `.text` in bytes
-(LLVM 23, `MinSizeRel`):
+core, even ones it never uses.
 
-| Layout | Only sends | Uses every interface |
+The STM32F103 CAN driver shows the cost. It offers three interfaces:
+
+- `hal::can_transceiver` sends and receives messages;
+- `hal::can_bus_manager` sets the baud rate and recovers from bus-off;
+- `hal::can_interrupt` calls a function for each message received.
+
+Two small test programs were built with the driver laid out in four ways. One
+uses only the transceiver, to send a message. The other uses all three
+interfaces. These are each program's total code size, in bytes (LLVM 23,
+`MinSizeRel`):
+
+| Driver layout | Program using only the transceiver | Program using all three |
 | --- | ---: | ---: |
-| Core implements no interface | 12,704 | 14,544 |
-| Core is the bus manager | 13,252 | 14,488 |
-| Core is the transceiver | 12,568 | 14,432 |
+| Core implements no interface (the rule) | 12,704 | 14,544 |
+| Core implements the bus manager | 13,252 | 14,488 |
+| Core implements the transceiver | 12,568 | 14,432 |
 | One class inherits all three | 13,284 | 14,368 |
+
+With the rule, the program that needs one interface is up to 580 B smaller,
+and the program that needs them all is at most 176 B larger.
 
 Making the transceiver the core is slightly smaller, but then the bus can't be
 set up without a receive buffer. Inheriting several interfaces has the same
