@@ -139,6 +139,55 @@ a link.
   }
   ```
 
+## Drivers with several interfaces
+
+A driver that offers two or more interfaces is split into a **core class that
+implements none of them** and one nested `final` class per interface,
+constructed from the core:
+
+```cpp
+hal::stm32f1::can can1(lock, { .baud_rate = 500 * kHz });  // no interface
+hal::stm32f1::can::bus_manager bus_manager(can1);  // hal::can_bus_manager
+hal::stm32f1::can::transceiver transceiver(can1, receive_buffer);
+```
+
+- The core owns the peripheral or device, its claims, its interrupts and the
+  shared state. Its constructor leaves the hardware ready to use.
+- Each nested class keeps a `hal::ref` to the core, plus what only that
+  interface needs, such as the transceiver's receive buffer.
+- A driver with one interface implements it directly.
+- `mpu6050`, `tla2528` and the RMD motor drivers have this shape.
+
+Don't put one of the interfaces on the core, and don't inherit from several
+on one class. Constructing an object links every virtual function of its
+class, called or not, so every application pays for the interfaces on the
+core, even ones it never uses.
+
+The STM32F103 CAN driver shows the cost. It offers three interfaces:
+
+- `hal::can_transceiver` sends and receives messages;
+- `hal::can_bus_manager` sets the baud rate and recovers from bus-off;
+- `hal::can_interrupt` calls a function for each message received.
+
+Two small test programs were built with the driver laid out in four ways. One
+uses only the transceiver, to send a message. The other uses all three
+interfaces. These are each program's total code size, in bytes (LLVM 23,
+`MinSizeRel`):
+
+| Driver layout | Program using only the transceiver | Program using all three |
+| --- | ---: | ---: |
+| Core implements no interface (the rule) | 12,704 | 14,544 |
+| Core implements the bus manager | 13,252 | 14,488 |
+| Core implements the transceiver | 12,568 | 14,432 |
+| One class inherits all three | 13,284 | 14,368 |
+
+With the rule, the program that needs one interface is up to 580 B smaller,
+and the program that needs them all is at most 176 B larger.
+
+Making the transceiver the core is slightly smaller, but then the bus can't be
+set up without a receive buffer. Inheriting several interfaces has the same
+problem, and makes functions they share, such as `baud_rate()`, ambiguous.
+
 ## Driver state
 
 - **Don't cache hardware state that can go stale.** A reset, a brownout or

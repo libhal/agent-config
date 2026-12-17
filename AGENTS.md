@@ -199,6 +199,11 @@ any more. Follow the code, as described below.
   `hal::device_or_resource_busy` when none is left. Some drivers ported
   before this decision (STM32F1 ADC, SPI, USART) still have `acquire_*()`
   and will be converted.
+- **Several interfaces, one core.** A driver that offers two or more
+  interfaces has a core class that implements none of them, and one nested
+  `final` class per interface, constructed from the core. No multiple
+  inheritance, and no interface on the core: every application would link it.
+  The `style` skill has the measurements.
 - **Dependencies:** a constructor parameter the object keeps is
   `hal::ref<T> [[clang::lifetimebound]]`. A buffer the object keeps is a
   `std::span` with `[[clang::lifetimebound]]`, provided by the caller.
