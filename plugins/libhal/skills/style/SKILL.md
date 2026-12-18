@@ -264,13 +264,49 @@ succeeds silently.
   A util type that uses them is for platform libraries only (some cores
   can't link read-modify-write atomics); device drivers must not use it.
 
-## Demos (libhal-arm-mcu)
+## Demos and applications
 
 - **Demo applications run on every supported chip.** They don't import or
   construct chip-specific drivers (`hal.arm_mcu.stm32f1`,
   `hal::stm32f1::usart`); those go in `demos/platforms/<chip>.cpp` and reach
   the application through the resource list. `hal::cortex_m` functions are
   fine to call directly, since every target is a Cortex-M.
+- **Print fixed-width integers with the `<cinttypes>` macros.** Pass each
+  value as it is, with the macro for its type. Don't cast it to `unsigned`
+  or `long long` to fit `%u` or `%lld`: the casts make every print call
+  longer to read.
+
+  ```cpp
+  // Not this
+  hal::print<64>(*console,
+                 "servo %u at %lld degrees\n",
+                 static_cast<unsigned>(id),
+                 static_cast<long long>(degrees.numerical_value_in(deg)));
+
+  // This
+  hal::print<64>(*console,
+                 "servo %" PRIu8 " at %" PRId64 " degrees\n",
+                 id,
+                 degrees.numerical_value_in(deg));
+  ```
+
+  - `import std` doesn't bring in macros, so include `<cinttypes>` in the
+    global module fragment:
+
+    ```cpp
+    module;
+
+    #include <cinttypes>
+
+    module actuator_demos;
+    ```
+
+  - `hal::print()` doesn't check its format string, so pick the macro for
+    the value's exact type: `PRIu8` for a `hal::u8`, `PRIX8` for a
+    `hal::byte` in hex, `PRId64` for a `hal::i64`. Pass an enum through
+    `hal::value()` first.
+  - The rule against macros is about defining them. These come with the
+    standard library.
 
 ## Vendor documents
 
