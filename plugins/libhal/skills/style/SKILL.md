@@ -6,7 +6,7 @@ description: libhal code and design rules that aren't in the docs site's style g
 # libhal style rules (not yet in the docs)
 
 The full style guide is the docs site's
-[`style.md`](https://github.com/libhal/libhal.github.io/blob/main/mkdocs/contributor_guide/style.md).
+[`style.md`](https://github.com/libhal/libhal.github.io/blob/main/v5/mkdocs/contributor_guide/style.md).
 Read it first. The rules below were agreed in code review but haven't been
 added there yet. When one of them lands in `style.md`, replace it here with
 a link.
