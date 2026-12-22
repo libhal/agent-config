@@ -47,7 +47,7 @@ directly.
 ## Contributing
 
 - A style or design rule goes to the docs site's
-  [style guide](https://github.com/libhal/libhal.github.io/blob/main/mkdocs/contributor_guide/style.md)
+  [style guide](https://github.com/libhal/libhal.github.io/blob/main/v5/mkdocs/contributor_guide/style.md)
   as well. Once it's there, replace the skill's copy with a link.
 - Keep personal preferences (commit attribution, when to push, how to report)
   in your own agent settings, not here.

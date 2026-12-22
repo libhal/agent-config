@@ -40,7 +40,7 @@ across generations within one file.
 | `libhal-cmake-util` | Ships both `v4/cmake/*.cmake` (deprecated) and `v5/cmake/Libhal*.cmake` (current). |
 | `libhal-sensor`, `libhal-actuator`, `libhal-linux`, `libhal-starter` and the other device repos | Still old generation. Being ported one repo at a time. |
 | `libexcept`, `scatter_span`, `mp-units` (branch `libhal`) | Support libraries the new generation depends on: exception runtime, scatter spans, units. `async_context` and `strong_ptr` are no longer used by libhal v5. |
-| `libhal.github.io` | Docs, versioned "5.0" by default, but not uniformly current. See "Docs site trust guide". |
+| `libhal.github.io` | Docs, one folder per libhal major version (`v5/`, `v4/`). The v5 docs are not uniformly current. See "Docs site trust guide". |
 
 New-generation releases stay alpha until every device repo is ported. Don't
 propose a final (non-alpha) release before then. Dependents take alpha
@@ -601,8 +601,11 @@ Always format via `pre-commit run -a` / clang-format — never hand-format.
 
 ## Docs site trust guide (`libhal.github.io`)
 
-The docs site mixes mkdocs-material (narrative docs, `mkdocs/`) with a
-Sphinx+Doxygen+Breathe API reference. Its content is **not uniformly
+The docs site mixes mkdocs-material (narrative docs) with a
+Sphinx+Doxygen+Breathe API reference. The narrative docs have one folder per
+libhal major version: `v5/mkdocs/`, published at `libhal.github.io/5/`, and
+`v4/mkdocs/`, published at `libhal.github.io/4/`. Use `v4/` when working on
+v4-era code; it only takes fixes. The v5 docs are **not uniformly
 up to date** — some contributor-guide pages carry a banner reading "these
 docs use v4 and do not represent v5," while others have already been
 rewritten for v5 with no such banner. When something in this guide
@@ -610,38 +613,42 @@ doesn't cover what you need, go straight to the trustworthy (v5-current)
 pages first:
 
 **Treat as current (v5), read for deep dives:**
-- `mkdocs/contributor_guide/style.md` — full style guide (this file's style
-  section is a condensed version of it).
-- `mkdocs/contributor_guide/organization.md` — full ecosystem/dependency
-  breakdown.
-- `mkdocs/contributor_guide/philosophy.md` — the D.1–D.8 design tenets
+- `v5/mkdocs/contributor_guide/style.md` — full style guide (this file's style
+  section is a condensed version of it). Exceptions: S.6.2 says to store
+  dependencies as `hal::ptr<T>`, and some examples use `create()` and
+  coroutines. v5 stores dependencies as `hal::ref<T>` and uses neither.
+- `v5/mkdocs/contributor_guide/philosophy.md` — the D.1–D.8 design tenets
   (multi-targeted, general, safe/reliable, tested, fast builds, portable,
-  explicit-over-implicit, memory safety through ownership).
-- `mkdocs/user_guide/fundamentals.md` — clearest single overview of v5
-  architecture/terminology (Manager/Resource/Adapter, library category
-  table, currently supported MCUs).
-- `mkdocs/user_guide/error_handling.md` — practical guide to the current
+  explicit-over-implicit, memory safety through ownership). Exceptions: D.7's
+  allocator and async context parameters and D.8's `hal::ptr<T>` are dropped.
+- `v5/mkdocs/user_guide/error_handling.md` — practical guide to the current
   `hal::exception` hierarchy for library *users* (as opposed to the
   contributor-guide decision-hierarchy doc for library *authors*).
 
 **Treat with caution — banner-marked v4/historical, or known-stale:**
-- `mkdocs/contributor_guide/writing_a_driver.md` and
-  `mkdocs/contributor_guide/async_policy.md` — still describe `create()`,
-  pimpl, `hal::ptr` and coroutines, which v5 dropped. See "New-generation
-  (v5) driver pattern" above.
-- `mkdocs/contributor_guide/architecture.md` — numbered decisions A.1–A.22;
+- `v5/mkdocs/user_guide/fundamentals.md`,
+  `v5/mkdocs/contributor_guide/writing_a_driver.md` and
+  `v5/mkdocs/contributor_guide/async_policy.md` — still describe an earlier v5
+  design with `create()`, `acquire_*()`, `hal::allocator`, `hal::ptr`, pimpl
+  and coroutines, which v5 dropped. See "New-generation (v5) driver pattern"
+  above.
+- `v5/mkdocs/contributor_guide/organization.md` — the library categories still
+  hold, but it lists `libhal-bootstrap`, `strong_ptr` and `async_context`,
+  which v5 doesn't use, and its example requires v4-era library versions.
+- `v5/mkdocs/contributor_guide/architecture.md` — numbered decisions A.1–A.22;
   read the **Amendment** entries (A.21, A.22) for what's actually current,
   since they explicitly supersede earlier struck-through decisions in the
   same file (A.4, A.13, A.14, A.17, A.20).
-- `mkdocs/contributor_guide/interface_design.md`, contributor-guide
+- `v5/mkdocs/contributor_guide/interface_design.md`, contributor-guide
   `error_handling.md` — v4-banner-marked; the general interface-design
   principles (minimal vtable, private virtuals behind public wrappers,
   no data members) still hold, but don't trust version-specific claims.
-- `mkdocs/index.md` (site homepage) — still shows v4-style synchronous,
+- `v5/mkdocs/index.md` (site homepage) — still shows v4-style synchronous,
   raw-pointer example code; don't copy its example as a v5 pattern.
 
-**Known stubs (no real content yet):** `mkdocs/contributor_guide/
-cpp_library.md`, `mkdocs/contributor_guide/board_library.md`.
+**Known stubs (no real content yet):**
+`v5/mkdocs/contributor_guide/cpp_library.md`,
+`v5/mkdocs/contributor_guide/board_library.md`.
 
 **Not yet written anywhere:** a single canonical v4→v5 migration guide.
 The v4→v5 differences in this guide were reconstructed by diffing the
