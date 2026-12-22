@@ -278,16 +278,14 @@ succeeds silently.
 
   ```cpp
   // Not this
-  hal::print<64>(*console,
-                 "servo %u at %lld degrees\n",
-                 static_cast<unsigned>(id),
-                 static_cast<long long>(degrees.numerical_value_in(deg)));
+  std::printf("servo %u at %lld degrees\n",
+              static_cast<unsigned>(id),
+              static_cast<long long>(degrees.numerical_value_in(deg)));
 
   // This
-  hal::print<64>(*console,
-                 "servo %" PRIu8 " at %" PRId64 " degrees\n",
-                 id,
-                 degrees.numerical_value_in(deg));
+  std::printf("servo %" PRIu8 " at %" PRId64 " degrees\n",
+              id,
+              degrees.numerical_value_in(deg));
   ```
 
   - `import std` doesn't bring in macros, so include `<cinttypes>` in the
@@ -301,10 +299,10 @@ succeeds silently.
     module actuator_demos;
     ```
 
-  - `hal::print()` doesn't check its format string, so pick the macro for
-    the value's exact type: `PRIu8` for a `hal::u8`, `PRIX8` for a
-    `hal::byte` in hex, `PRId64` for a `hal::i64`. Pass an enum through
-    `hal::value()` first.
+  - Pick the macro for the value's exact type: `PRIu8` for a `hal::u8`,
+    `PRIX8` for a `hal::byte` in hex, `PRId64` for a `hal::i64`. Pass an enum
+    through `hal::value()` first. Clang rejects a `std::printf()` format that
+    doesn't match its argument.
   - The rule against macros is about defining them. These come with the
     standard library.
 
