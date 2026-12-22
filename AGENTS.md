@@ -614,24 +614,27 @@ pages first:
 
 **Treat as current (v5), read for deep dives:**
 - `v5/mkdocs/contributor_guide/style.md` — full style guide (this file's style
-  section is a condensed version of it).
-- `v5/mkdocs/contributor_guide/organization.md` — full ecosystem/dependency
-  breakdown.
+  section is a condensed version of it). Exceptions: S.6.2 says to store
+  dependencies as `hal::ptr<T>`, and some examples use `create()` and
+  coroutines. v5 stores dependencies as `hal::ref<T>` and uses neither.
 - `v5/mkdocs/contributor_guide/philosophy.md` — the D.1–D.8 design tenets
   (multi-targeted, general, safe/reliable, tested, fast builds, portable,
-  explicit-over-implicit, memory safety through ownership).
-- `v5/mkdocs/user_guide/fundamentals.md` — clearest single overview of v5
-  architecture/terminology (Manager/Resource/Adapter, library category
-  table, currently supported MCUs).
+  explicit-over-implicit, memory safety through ownership). Exceptions: D.7's
+  allocator and async context parameters and D.8's `hal::ptr<T>` are dropped.
 - `v5/mkdocs/user_guide/error_handling.md` — practical guide to the current
   `hal::exception` hierarchy for library *users* (as opposed to the
   contributor-guide decision-hierarchy doc for library *authors*).
 
 **Treat with caution — banner-marked v4/historical, or known-stale:**
-- `v5/mkdocs/contributor_guide/writing_a_driver.md` and
-  `v5/mkdocs/contributor_guide/async_policy.md` — still describe `create()`,
-  pimpl, `hal::ptr` and coroutines, which v5 dropped. See "New-generation
-  (v5) driver pattern" above.
+- `v5/mkdocs/user_guide/fundamentals.md`,
+  `v5/mkdocs/contributor_guide/writing_a_driver.md` and
+  `v5/mkdocs/contributor_guide/async_policy.md` — still describe an earlier v5
+  design with `create()`, `acquire_*()`, `hal::allocator`, `hal::ptr`, pimpl
+  and coroutines, which v5 dropped. See "New-generation (v5) driver pattern"
+  above.
+- `v5/mkdocs/contributor_guide/organization.md` — the library categories still
+  hold, but it lists `libhal-bootstrap`, `strong_ptr` and `async_context`,
+  which v5 doesn't use, and its example requires v4-era library versions.
 - `v5/mkdocs/contributor_guide/architecture.md` — numbered decisions A.1–A.22;
   read the **Amendment** entries (A.21, A.22) for what's actually current,
   since they explicitly supersede earlier struck-through decisions in the
