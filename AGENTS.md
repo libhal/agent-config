@@ -88,8 +88,9 @@ Tooling         ci, libhal-cmake-util, libhal-bootstrap, conan-config2,
   interfaces, never on a concrete platform type. Platform libraries may use
   RTOS APIs, intrinsics, inline asm, arch-specific code; Device and Utility
   libraries must build for every supported target including Linux/macOS.
-- **Library category taxonomy:** Platform (owns registers/peripherals) / Device (platform-independent) / Utility (pure
-  software, no hardware dependency) / Board (auto-selects the right platform
+- **Library category taxonomy:** Platform (owns registers/peripherals) /
+  Device (platform-independent) / Utility (pure software, no hardware
+  dependency) / Board (auto-selects the right platform
   library for a given board) / Process (composed higher-level functionality,
   e.g. sensor fusion, motor control loops) / Application (pluggable-driver
   end product, not tied to one platform).
