@@ -62,15 +62,16 @@ wasn't fully reconciled with the shipped v4 code; the code is ground truth.
 ## Ecosystem map
 
 ```
-Core            libhal                         (interfaces only, no implementation)
-Foundation      libhal-util, libexcept,
-                libhal-exceptions (soon to be obsolete, superceded by
-                `libexcept` which is incomplete), libhal-freertos, mp-units,
-                scatter_span
+Foundation      scatter_span, mp-units         (libhal is built on these)
+Core            libhal                         (interfaces only, no implementation),
+                libhal-util, libexcept,
+                libhal-exceptions (v4 only, superseded by libexcept)
 Platform        libhal-arm-mcu, libhal-linux, libhal-mac, libhal-picosdk
+Board           libhal-micromod
 Device          libhal-sensor, libhal-actuator, libhal-display,
                 libhal-expander, libhal-input, libhal-storage, libhal-iot
-Board           libhal-micromod, libhal-picosdk
+USB             libhal-usb
+Concurrency     libhal-freertos                (other RTOSes and threads go here)
 Process/App     libhal-starter (application template), vex-irb-adapter
 Tooling         ci, libhal-cmake-util, libhal-bootstrap, conan-config2,
                 multiarch-gnu-toolchain, llvm-toolchain, arm-gnu-toolchain
@@ -79,24 +80,27 @@ Tooling         ci, libhal-cmake-util, libhal-bootstrap, conan-config2,
 
 - **Naming convention:** device libraries are named `libhal-<category>`, not
   `libhal-<vendor>` (e.g. a new IMU driver goes in `libhal-sensor`, not a new
-  `libhal-invensense` repo). Platform libraries are named
-  `libhal-<platform-or-vendor-family>` and bundle multiple chips from that
-  family (e.g. `libhal-arm-mcu` contains LPC40xx, STM32F1, STM32F4 support —
-  STM32 does **not** get its own repo).
-- **Dependency direction:** Foundation → Platform/Device → Board →
-  Process/Application. Device libraries depend only on `libhal` core
-  interfaces, never on a concrete platform type. Platform libraries may use
-  RTOS APIs, intrinsics, inline asm, arch-specific code; Device and Utility
-  libraries must build for every supported target including Linux/macOS.
+  `libhal-invensense` repo).
+- **Platform libraries are sorted by processor, not by brand.**
+  `libhal-arm-mcu` holds Cortex-M chips from every company (STM32 does **not**
+  get its own repo), and RISC-V microcontrollers will share one library too.
+  In rare cases, a platform that shares nothing with the others gets its own,
+  such as `libhal-picosdk`.
+- **Dependency direction:** Foundation → Core → Platform/Device/USB/
+  Concurrency → Board → Process/Application. Device libraries depend only on
+  `libhal` core interfaces, never on a concrete platform type. Platform
+  libraries may use RTOS APIs, intrinsics, inline asm, arch-specific code;
+  Device and Utility libraries must build for every supported target including
+  Linux/macOS.
 - **Library category taxonomy:** Platform (owns registers/peripherals) /
   Device (platform-independent) / Utility (pure software, no hardware
   dependency) / Board (auto-selects the right platform
   library for a given board) / Process (composed higher-level functionality,
   e.g. sensor fusion, motor control loops) / Application (pluggable-driver
   end product, not tied to one platform).
-- **Foundation libraries are deliberately split out of `libhal` core**
+- **The other core libraries are deliberately split out of `libhal`**
   (architecture decision A.9) specifically so their higher churn rate
-  doesn't force constant major-version bumps on core `libhal`, which is
+  doesn't force constant major-version bumps on `libhal`, which is
   meant to stay stable for long periods.
 
 ## Error handling model
