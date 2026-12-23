@@ -88,8 +88,7 @@ Tooling         ci, libhal-cmake-util, libhal-bootstrap, conan-config2,
   interfaces, never on a concrete platform type. Platform libraries may use
   RTOS APIs, intrinsics, inline asm, arch-specific code; Device and Utility
   libraries must build for every supported target including Linux/macOS.
-- **Library category taxonomy** (from `fundamentals.md`): Platform (owns
-  registers/peripherals) / Device (platform-independent) / Utility (pure
+- **Library category taxonomy:** Platform (owns registers/peripherals) / Device (platform-independent) / Utility (pure
   software, no hardware dependency) / Board (auto-selects the right platform
   library for a given board) / Process (composed higher-level functionality,
   e.g. sensor fusion, motor control loops) / Application (pluggable-driver
@@ -185,9 +184,10 @@ preferred):
 
 ### New-generation (v5) driver pattern
 
-The code is ahead of the docs here: `writing_a_driver.md` still describes
-`create()` factories, `hal::pimpl` and `hal::ptr`. None of those are used
-any more. Follow the code, as described below.
+The docs site's `driver_guidelines.md` has the design rules for drivers and
+the reason for each one, and `writing_a_driver.md` shows how to write one
+step by step. Read both before writing or reviewing a v5 driver. This is the
+short version, plus details that those pages leave out:
 
 - **Constructed directly, stored by value.** No `create()` factories, no
   pimpl, no allocator parameters. Concrete classes are exported from the
@@ -196,14 +196,12 @@ any more. Follow the code, as described below.
   object that owns it is constructed from that object, for example
   `can::bus_manager manager(can1);`. A pool (filter banks, mux ports)
   claims a free piece in its constructor and throws
-  `hal::device_or_resource_busy` when none is left. Some drivers ported
-  before this decision (STM32F1 ADC, SPI, USART) still have `acquire_*()`
-  and will be converted.
+  `hal::device_or_resource_busy` when none is left.
 - **Several interfaces, one core.** A driver that offers two or more
   interfaces has a core class that implements none of them, and one nested
   `final` class per interface, constructed from the core. No multiple
   inheritance, and no interface on the core: every application would link it.
-  The `style` skill has the measurements.
+  `driver_guidelines.md` has the measurements.
 - **Dependencies:** a constructor parameter the object keeps is
   `hal::ref<T> [[clang::lifetimebound]]`. A buffer the object keeps is a
   `std::span` with `[[clang::lifetimebound]]`, provided by the caller.
@@ -221,15 +219,17 @@ any more. Follow the code, as described below.
 - **Concurrency:** interfaces are synchronous. A driver that has to wait
   sleeps through `hal::sleep_for()` or a notifier from the `hal:waiter`
   partition, never a spin loop with no time limit.
+- **Division:** divide a 64-bit integer by a constant with `hal::divide()`,
+  not `/`, which calls a slow library function.
 - **Manager scoping rule:** "if you would not describe the two things as
   the same peripheral in a datasheet, they belong in separate managers."
 - **Naming:** SOC-integrated peripherals use
   `hal::<mcu_family>::<peripheral>` matching datasheet naming exactly (e.g.
   `hal::stm32f1::usart`). External device drivers use
   `hal::<device_category>::<part_number_or_name>` (e.g.
-  `hal::expander::pca9685`, `hal::sensors::mpu6050`). Adapters live
+  `hal::expander::pca9685`, `hal::sensor::mpu6050`). Adapters live
   directly in `hal::`, named after the interface + construction strategy
-  (e.g. `hal::soft_i2c`). Concrete leaf classes are marked `final`.
+  (e.g. `hal::bit_bang_i2c`). Concrete leaf classes are marked `final`.
 - **Memory:** allocate only at construction time. No raw
   `new`/`delete`/`malloc`/`free`.
 
@@ -613,28 +613,28 @@ doesn't cover what you need, go straight to the trustworthy (v5-current)
 pages first:
 
 **Treat as current (v5), read for deep dives:**
+- `v5/mkdocs/contributor_guide/driver_guidelines.md` — the design rules for
+  drivers, with the reason for each one
+- `v5/mkdocs/contributor_guide/writing_a_driver.md` — how to write a driver
+  step by step, with the TMP102 as the example
 - `v5/mkdocs/contributor_guide/style.md` — full style guide (this file's style
-  section is a condensed version of it). Exceptions: S.6.2 says to store
-  dependencies as `hal::ptr<T>`, and some examples use `create()` and
-  coroutines. v5 stores dependencies as `hal::ref<T>` and uses neither.
-- `v5/mkdocs/contributor_guide/philosophy.md` — the D.1–D.8 design tenets
+  section is a condensed version of it). Exceptions: examples in S.4.1, S.4.2,
+  S.4.6, S.6.5, S.7.5 to S.7.7 and S.9.1 still use `create()`, pimpl,
+  `hal::ptr`, `strong_ptr` or coroutines, which v5 dropped. The rules
+  themselves still hold.
+- `v5/mkdocs/contributor_guide/philosophy.md` — the D.1–D.10 design tenets
   (multi-targeted, general, safe/reliable, tested, fast builds, portable,
-  explicit-over-implicit, memory safety through ownership). Exceptions: D.7's
-  allocator and async context parameters and D.8's `hal::ptr<T>` are dropped.
+  explicit-over-implicit, memory safety through ownership, fast/compact,
+  minimalist)
+- `v5/mkdocs/contributor_guide/organization.md` — what each repo is for,
+  which ones are ready for v5, and which library a new driver goes in
+- `v5/mkdocs/getting_started.md`, `v5/mkdocs/user_guide/fundamentals.md` and
+  `v5/mkdocs/user_guide/interfaces.md` — how applications use libhal
 - `v5/mkdocs/user_guide/error_handling.md` — practical guide to the current
   `hal::exception` hierarchy for library *users* (as opposed to the
   contributor-guide decision-hierarchy doc for library *authors*).
 
 **Treat with caution — banner-marked v4/historical, or known-stale:**
-- `v5/mkdocs/user_guide/fundamentals.md`,
-  `v5/mkdocs/contributor_guide/writing_a_driver.md` and
-  `v5/mkdocs/contributor_guide/async_policy.md` — still describe an earlier v5
-  design with `create()`, `acquire_*()`, `hal::allocator`, `hal::ptr`, pimpl
-  and coroutines, which v5 dropped. See "New-generation (v5) driver pattern"
-  above.
-- `v5/mkdocs/contributor_guide/organization.md` — the library categories still
-  hold, but it lists `libhal-bootstrap`, `strong_ptr` and `async_context`,
-  which v5 doesn't use, and its example requires v4-era library versions.
 - `v5/mkdocs/contributor_guide/architecture.md` — numbered decisions A.1–A.22;
   read the **Amendment** entries (A.21, A.22) for what's actually current,
   since they explicitly supersede earlier struck-through decisions in the
@@ -643,8 +643,6 @@ pages first:
   `error_handling.md` — v4-banner-marked; the general interface-design
   principles (minimal vtable, private virtuals behind public wrappers,
   no data members) still hold, but don't trust version-specific claims.
-- `v5/mkdocs/index.md` (site homepage) — still shows v4-style synchronous,
-  raw-pointer example code; don't copy its example as a v5 pattern.
 
 **Known stubs (no real content yet):**
 `v5/mkdocs/contributor_guide/cpp_library.md`,
