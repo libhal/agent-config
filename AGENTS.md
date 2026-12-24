@@ -378,8 +378,12 @@ Always format via `pre-commit run -a` / clang-format — never hand-format.
   include order (C stdlib → C third-party → C++ stdlib → C++ third-party/
   libhal ecosystem → local with `""`).
 - **Versioned inline namespaces (new generation):**
-  `namespace hal::inline v5 { ... }`, `namespace async::inline v0 { ... }`
-  — consumers write `hal::foo`, never `hal::v5::foo`.
+  every library puts its major version in its namespace, always as the last
+  part: `namespace hal::inline v5 { ... }` in libhal,
+  `namespace hal::usb::inline v1 { ... }` in libhal-usb,
+  `namespace hal::sensor::inline v2 { ... }` in libhal-sensor. Consumers write
+  `hal::foo`, never `hal::v5::foo`. A library with API docs also needs its
+  `doxygen_filter.py` to remove the version.
 - **Memory-mapped I/O:** register maps are `volatile`-member,
   standard-layout structs, scoped to an anonymous namespace inside the
   module/file's `.cpp`. Obtain a register-map pointer only via
@@ -623,10 +627,7 @@ pages first:
 - `v5/mkdocs/contributor_guide/writing_a_driver.md` — how to write a driver
   step by step, with the TMP102 as the example
 - `v5/mkdocs/contributor_guide/style.md` — full style guide (this file's style
-  section is a condensed version of it). Exceptions: examples in S.4.1, S.4.2,
-  S.4.6, S.6.5, S.7.5 to S.7.7 and S.9.1 still use `create()`, pimpl,
-  `hal::ptr`, `strong_ptr` or coroutines, which v5 dropped. The rules
-  themselves still hold.
+  section is a condensed version of it)
 - `v5/mkdocs/contributor_guide/philosophy.md` — the D.1–D.10 design tenets
   (multi-targeted, general, safe/reliable, tested, fast builds, portable,
   explicit-over-implicit, memory safety through ownership, fast/compact,
