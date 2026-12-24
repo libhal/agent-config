@@ -130,6 +130,13 @@ that already mean something else. Also:
   so with the numbers.
 - **Prefer plain expressions:** `value >> 4`, `mask |= 1U << pin`,
   `hal::bit_is_set()`. Skip a `std::bitset` or temporary that adds nothing.
+- **Discard a result with `std::ignore`**, not with a cast to `void`. If it
+  isn't obvious why the result doesn't matter, say so in a comment.
+
+  ```cpp
+  // Reading the status clears the interrupt. The value isn't needed.
+  std::ignore = read_status();
+  ```
 
 ## Types
 
