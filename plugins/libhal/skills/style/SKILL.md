@@ -127,8 +127,8 @@ a link.
   isn't obvious why the result doesn't matter, say so in a comment.
 
   ```cpp
-  // This can't fail: the pipe is empty, and both of its ends are open
-  std::ignore = ::write(m_stop_input, &anything, sizeof(anything));
+  // Reading the status clears the interrupt. The value isn't needed.
+  std::ignore = read_status();
   ```
 
 ## Types
