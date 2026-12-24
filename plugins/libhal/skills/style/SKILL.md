@@ -11,6 +11,15 @@ Read it first. The rules below were agreed in code review but haven't been
 added there yet. When one of them lands in `style.md`, replace it here with
 a link.
 
+**Before you write or review a driver**, also read
+[`driver_guidelines.md`](https://github.com/libhal/libhal.github.io/blob/main/v5/mkdocs/contributor_guide/driver_guidelines.md).
+It has the design rules for drivers and the reason for each one: construction,
+references, several interfaces, locks, claims, stale state, waiting, time
+limits, interrupt handlers, integers and division, errors and names. The driver
+sections below only add details that it leaves out.
+[`writing_a_driver.md`](https://github.com/libhal/libhal.github.io/blob/main/v5/mkdocs/contributor_guide/writing_a_driver.md)
+shows how to write a driver step by step.
+
 ## Doc comments
 
 - **Preconditions use `@pre`.** Write context preconditions (which interrupt
@@ -62,17 +71,15 @@ a link.
 
 ## Naming
 
-- **Follow the standard's vocabulary.** If the C++ standard library has a
-  name for the concept, use it, and make the type satisfy the concept the
-  name implies. A range type is a `*_view` that models `std::ranges::view`
-  (for example `hal::set_bits_view`, modeled on `std::ranges::iota_view`).
-- **Getter and setter share one name** and differ by argument:
-  `frequency(hertz)` sets, `frequency()` gets. The same goes for the
-  private virtuals: `driver_frequency(hertz)` and `driver_frequency()`. No
-  `get_` or `read_` prefix.
-- **Avoid names that collide with another interface's concept.** A mux's
-  downstream bus is `tca9548a::i2c`, not `channel`, because `channel`
-  already means something for ADCs and PWMs.
+The driver guidelines' "Familiar names" section has the main rules: use the
+standard library's names, give a getter and a setter one name, and avoid names
+that already mean something else. Also:
+
+- **A type satisfies the concept that its name implies.** A range type is a
+  `*_view` that models `std::ranges::view` (for example `hal::set_bits_view`,
+  modeled on `std::ranges::iota_view`).
+- **Private virtuals share a name too:** `driver_frequency(hertz)` sets, and
+  `driver_frequency()` gets. No `get_` or `read_` prefix.
 - Say **"implementation"** for whatever implements a libhal interface. A
   "platform driver" only works on one target; an interface such as
   `hal::i2c` can also be implemented on top of other interfaces.
@@ -113,10 +120,10 @@ a link.
   constexpr auto decivolt = mp_units::si::deci<mp_units::si::volt>;
   ```
 
-- **Settings structs and enums nest inside their driver class**, not at
-  namespace scope. (Exception: a nested struct with default member
-  initializers can't be the default argument of its enclosing class's own
-  constructor; that one goes at namespace scope.)
+- **Settings structs and enums nest inside their driver class**, with one
+  exception: a nested struct with default member initializers can't be the
+  default argument of its enclosing class's own constructor, so that one goes
+  at namespace scope.
 - **Fold single-caller helpers** into their caller, then measure. Keep a
   helper when folding it grows the binary (for example, a shared
   `[[noreturn]]` throw helper beat three inline `throw`s by 72 B), and say
@@ -141,9 +148,9 @@ a link.
 
 ## Drivers with several interfaces
 
-A driver that offers two or more interfaces is split into a **core class that
-implements none of them** and one nested `final` class per interface,
-constructed from the core:
+The driver guidelines' "Several interfaces" section has the rule and its
+measurements: the core class implements no interface, and each interface gets
+its own nested `final` class, constructed from the core.
 
 ```cpp
 hal::stm32f1::can can1(lock, { .baud_rate = 500 * kHz });  // no interface
@@ -158,48 +165,16 @@ hal::stm32f1::can::transceiver transceiver(can1, receive_buffer);
 - A driver with one interface implements it directly.
 - `mpu6050`, `tla2528` and the RMD motor drivers have this shape.
 
-Don't put one of the interfaces on the core, and don't inherit from several
-on one class. Constructing an object links every virtual function of its
-class, called or not, so every application pays for the interfaces on the
-core, even ones it never uses.
-
-The STM32F103 CAN driver shows the cost. It offers three interfaces:
-
-- `hal::can_transceiver` sends and receives messages;
-- `hal::can_bus_manager` sets the baud rate and recovers from bus-off;
-- `hal::can_interrupt` calls a function for each message received.
-
-Two small test programs were built with the driver laid out in four ways. One
-uses only the transceiver, to send a message. The other uses all three
-interfaces. These are each program's total code size, in bytes (LLVM 23,
-`MinSizeRel`):
-
-| Driver layout | Program using only the transceiver | Program using all three |
-| --- | ---: | ---: |
-| Core implements no interface (the rule) | 12,704 | 14,544 |
-| Core implements the bus manager | 13,252 | 14,488 |
-| Core implements the transceiver | 12,568 | 14,432 |
-| One class inherits all three | 13,284 | 14,368 |
-
-With the rule, the program that needs one interface is up to 580 B smaller,
-and the program that needs them all is at most 176 B larger.
-
-Making the transceiver the core is slightly smaller, but then the bus can't be
-set up without a receive buffer. Inheriting several interfaces has the same
-problem, and makes functions they share, such as `baud_rate()`, ambiguous.
-
 ## Driver state
 
-- **Don't cache hardware state that can go stale.** A reset, a brownout or
-  another bus master can change the chip behind the driver. Select the mux
-  port or the ADC channel on every operation rather than remembering the
-  last one.
-- **Don't cache state that isn't reused.** Derive it from the hardware.
-- **But keep a few bytes of RAM when deriving costs flash or precision.**
-  For example, the STM32F1 PWM stores its duty cycles: deriving them from
-  the compare registers cost 120 B of flash to save 20 B of RAM, and lost
-  precision after a frequency change. Measure both ways before removing a
-  field.
+The driver guidelines' "No stale copies" and "Convert when asked" sections have
+the rules. Also:
+
+- **Select on every operation.** Select the mux port or the ADC channel each
+  time rather than remembering the last one.
+- **Measure both ways before removing a field.** A few bytes of RAM are worth
+  it when deriving the value costs flash or precision, as with the STM32F1
+  PWM's duty cycles.
 - **Keep received data as the bytes that arrived, and decode on read.** A
   struct that holds a device's replies or a protocol packet stores the raw
   bytes, plus a little metadata such as a reply count. Member functions
@@ -207,8 +182,6 @@ problem, and makes functions they share, such as `baud_rate()`, ambiguous.
   interrupt, only copies bytes, so callers pay only for the fields they
   read. Name the decoded getter after the field, and add `raw_<field>()`
   when the device's own units are useful too.
-  `hal::usb::setup_packet` is the model: it keeps the 8 bytes the host
-  sent, and `request()`, `value()`, `index()` and `length()` read them.
   Decode when the data arrives only when each reply must be acted on or
   accumulated, such as a safety cutoff or counting encoder wraps, because
   the latest bytes alone lose that history.
@@ -226,24 +199,22 @@ problem, and makes functions they share, such as `baud_rate()`, ambiguous.
 
 ## Locking: drivers that hand out several objects
 
-A driver that hands out several objects sharing one chip's state (mux I2C
-adapters, a TLA2528's ADC and pin objects, an MCU's ADC channels or CAN
-pieces) takes a **required** `hal::ref<hal::basic_lock>` as the constructor
-parameter **right after the bus**:
+The driver guidelines' "Shared state" section has the rule: take a **required**
+`hal::ref<hal::basic_lock>` right after the bus, and hold it for each whole
+operation. This covers mux I2C adapters, a TLA2528's ADC and pin objects, and
+an MCU's ADC channels or CAN pieces. For example:
 
 ```cpp
 tca9548a(hal::ref<hal::i2c> p_i2c, hal::ref<hal::basic_lock> p_lock,
          hal::byte p_address = default_address);
 ```
 
-- Hold it across each multi-transaction operation (select the port, then do
-  the transaction) and while an object claims or releases its piece.
-- It must not be the bus's own lock (for example the one inside a
-  `hal::thread_safe_i2c`). The order is always driver lock, then bus lock;
-  passing the bus's lock deadlocks on the first call.
-- Single-context programs pass a `hal::no_op_lock`.
-- A single driver object used from two threads is the caller's job (wrap
-  it); such a driver doesn't take a lock.
+Also:
+
+- Hold it while an object claims or releases its piece, too.
+- The order is always driver lock, then bus lock. The driver's lock must not be
+  the bus's own lock, for example the one inside a `hal::thread_safe_i2c`:
+  passing that one deadlocks on the first call.
 - Bare-metal libc++ without threads leaves `std::lock_guard` out of the std
   module. Include `<mutex>` in the global module fragment and use
   `std::lock_guard`, with

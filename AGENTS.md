@@ -62,15 +62,16 @@ wasn't fully reconciled with the shipped v4 code; the code is ground truth.
 ## Ecosystem map
 
 ```
-Core            libhal                         (interfaces only, no implementation)
-Foundation      libhal-util, libexcept,
-                libhal-exceptions (soon to be obsolete, superceded by
-                `libexcept` which is incomplete), libhal-freertos, mp-units,
-                scatter_span
+Foundation      scatter_span, mp-units         (libhal is built on these)
+Core            libhal                         (interfaces only, no implementation),
+                libhal-util, libexcept,
+                libhal-exceptions (v4 only, superseded by libexcept)
 Platform        libhal-arm-mcu, libhal-linux, libhal-mac, libhal-picosdk
+Board           libhal-micromod
 Device          libhal-sensor, libhal-actuator, libhal-display,
                 libhal-expander, libhal-input, libhal-storage, libhal-iot
-Board           libhal-micromod, libhal-picosdk
+USB             libhal-usb
+Concurrency     libhal-freertos                (other RTOSes and threads go here)
 Process/App     libhal-starter (application template), vex-irb-adapter
 Tooling         ci, libhal-cmake-util, libhal-bootstrap, conan-config2,
                 multiarch-gnu-toolchain, llvm-toolchain, arm-gnu-toolchain
@@ -79,24 +80,27 @@ Tooling         ci, libhal-cmake-util, libhal-bootstrap, conan-config2,
 
 - **Naming convention:** device libraries are named `libhal-<category>`, not
   `libhal-<vendor>` (e.g. a new IMU driver goes in `libhal-sensor`, not a new
-  `libhal-invensense` repo). Platform libraries are named
-  `libhal-<platform-or-vendor-family>` and bundle multiple chips from that
-  family (e.g. `libhal-arm-mcu` contains LPC40xx, STM32F1, STM32F4 support —
-  STM32 does **not** get its own repo).
-- **Dependency direction:** Foundation → Platform/Device → Board →
-  Process/Application. Device libraries depend only on `libhal` core
-  interfaces, never on a concrete platform type. Platform libraries may use
-  RTOS APIs, intrinsics, inline asm, arch-specific code; Device and Utility
-  libraries must build for every supported target including Linux/macOS.
-- **Library category taxonomy** (from `fundamentals.md`): Platform (owns
-  registers/peripherals) / Device (platform-independent) / Utility (pure
-  software, no hardware dependency) / Board (auto-selects the right platform
+  `libhal-invensense` repo).
+- **Platform libraries are sorted by processor, not by brand.**
+  `libhal-arm-mcu` holds Cortex-M chips from every company (STM32 does **not**
+  get its own repo), and RISC-V microcontrollers will share one library too.
+  In rare cases, a platform that shares nothing with the others gets its own,
+  such as `libhal-picosdk`.
+- **Dependency direction:** Foundation → Core → Platform/Device/USB/
+  Concurrency → Board → Process/Application. Device libraries depend only on
+  `libhal` core interfaces, never on a concrete platform type. Platform
+  libraries may use RTOS APIs, intrinsics, inline asm, arch-specific code;
+  Device and Utility libraries must build for every supported target including
+  Linux/macOS.
+- **Library category taxonomy:** Platform (owns registers/peripherals) /
+  Device (platform-independent) / Utility (pure software, no hardware
+  dependency) / Board (auto-selects the right platform
   library for a given board) / Process (composed higher-level functionality,
   e.g. sensor fusion, motor control loops) / Application (pluggable-driver
   end product, not tied to one platform).
-- **Foundation libraries are deliberately split out of `libhal` core**
+- **The other core libraries are deliberately split out of `libhal`**
   (architecture decision A.9) specifically so their higher churn rate
-  doesn't force constant major-version bumps on core `libhal`, which is
+  doesn't force constant major-version bumps on `libhal`, which is
   meant to stay stable for long periods.
 
 ## Error handling model
@@ -185,9 +189,10 @@ preferred):
 
 ### New-generation (v5) driver pattern
 
-The code is ahead of the docs here: `writing_a_driver.md` still describes
-`create()` factories, `hal::pimpl` and `hal::ptr`. None of those are used
-any more. Follow the code, as described below.
+The docs site's `driver_guidelines.md` has the design rules for drivers and
+the reason for each one, and `writing_a_driver.md` shows how to write one
+step by step. Read both before writing or reviewing a v5 driver. This is the
+short version, plus details that those pages leave out:
 
 - **Constructed directly, stored by value.** No `create()` factories, no
   pimpl, no allocator parameters. Concrete classes are exported from the
@@ -196,14 +201,12 @@ any more. Follow the code, as described below.
   object that owns it is constructed from that object, for example
   `can::bus_manager manager(can1);`. A pool (filter banks, mux ports)
   claims a free piece in its constructor and throws
-  `hal::device_or_resource_busy` when none is left. Some drivers ported
-  before this decision (STM32F1 ADC, SPI, USART) still have `acquire_*()`
-  and will be converted.
+  `hal::device_or_resource_busy` when none is left.
 - **Several interfaces, one core.** A driver that offers two or more
   interfaces has a core class that implements none of them, and one nested
   `final` class per interface, constructed from the core. No multiple
   inheritance, and no interface on the core: every application would link it.
-  The `style` skill has the measurements.
+  `driver_guidelines.md` has the measurements.
 - **Dependencies:** a constructor parameter the object keeps is
   `hal::ref<T> [[clang::lifetimebound]]`. A buffer the object keeps is a
   `std::span` with `[[clang::lifetimebound]]`, provided by the caller.
@@ -221,15 +224,17 @@ any more. Follow the code, as described below.
 - **Concurrency:** interfaces are synchronous. A driver that has to wait
   sleeps through `hal::sleep_for()` or a notifier from the `hal:waiter`
   partition, never a spin loop with no time limit.
+- **Division:** divide a 64-bit integer by a constant with `hal::divide()`,
+  not `/`, which calls a slow library function.
 - **Manager scoping rule:** "if you would not describe the two things as
   the same peripheral in a datasheet, they belong in separate managers."
 - **Naming:** SOC-integrated peripherals use
   `hal::<mcu_family>::<peripheral>` matching datasheet naming exactly (e.g.
   `hal::stm32f1::usart`). External device drivers use
   `hal::<device_category>::<part_number_or_name>` (e.g.
-  `hal::expander::pca9685`, `hal::sensors::mpu6050`). Adapters live
+  `hal::expander::pca9685`, `hal::sensor::mpu6050`). Adapters live
   directly in `hal::`, named after the interface + construction strategy
-  (e.g. `hal::soft_i2c`). Concrete leaf classes are marked `final`.
+  (e.g. `hal::bit_bang_i2c`). Concrete leaf classes are marked `final`.
 - **Memory:** allocate only at construction time. No raw
   `new`/`delete`/`malloc`/`free`.
 
@@ -373,8 +378,12 @@ Always format via `pre-commit run -a` / clang-format — never hand-format.
   include order (C stdlib → C third-party → C++ stdlib → C++ third-party/
   libhal ecosystem → local with `""`).
 - **Versioned inline namespaces (new generation):**
-  `namespace hal::inline v5 { ... }`, `namespace async::inline v0 { ... }`
-  — consumers write `hal::foo`, never `hal::v5::foo`.
+  every library puts its major version in its namespace, always as the last
+  part: `namespace hal::inline v5 { ... }` in libhal,
+  `namespace hal::usb::inline v1 { ... }` in libhal-usb,
+  `namespace hal::sensor::inline v2 { ... }` in libhal-sensor. Consumers write
+  `hal::foo`, never `hal::v5::foo`. A library with API docs also needs its
+  `doxygen_filter.py` to remove the version.
 - **Memory-mapped I/O:** register maps are `volatile`-member,
   standard-layout structs, scoped to an anonymous namespace inside the
   module/file's `.cpp`. Obtain a register-map pointer only via
@@ -613,28 +622,25 @@ doesn't cover what you need, go straight to the trustworthy (v5-current)
 pages first:
 
 **Treat as current (v5), read for deep dives:**
+- `v5/mkdocs/contributor_guide/driver_guidelines.md` — the design rules for
+  drivers, with the reason for each one
+- `v5/mkdocs/contributor_guide/writing_a_driver.md` — how to write a driver
+  step by step, with the TMP102 as the example
 - `v5/mkdocs/contributor_guide/style.md` — full style guide (this file's style
-  section is a condensed version of it). Exceptions: S.6.2 says to store
-  dependencies as `hal::ptr<T>`, and some examples use `create()` and
-  coroutines. v5 stores dependencies as `hal::ref<T>` and uses neither.
-- `v5/mkdocs/contributor_guide/philosophy.md` — the D.1–D.8 design tenets
+  section is a condensed version of it)
+- `v5/mkdocs/contributor_guide/philosophy.md` — the D.1–D.10 design tenets
   (multi-targeted, general, safe/reliable, tested, fast builds, portable,
-  explicit-over-implicit, memory safety through ownership). Exceptions: D.7's
-  allocator and async context parameters and D.8's `hal::ptr<T>` are dropped.
+  explicit-over-implicit, memory safety through ownership, fast/compact,
+  minimalist)
+- `v5/mkdocs/contributor_guide/organization.md` — what each repo is for,
+  which ones are ready for v5, and which library a new driver goes in
+- `v5/mkdocs/getting_started.md`, `v5/mkdocs/user_guide/fundamentals.md` and
+  `v5/mkdocs/user_guide/interfaces.md` — how applications use libhal
 - `v5/mkdocs/user_guide/error_handling.md` — practical guide to the current
   `hal::exception` hierarchy for library *users* (as opposed to the
   contributor-guide decision-hierarchy doc for library *authors*).
 
 **Treat with caution — banner-marked v4/historical, or known-stale:**
-- `v5/mkdocs/user_guide/fundamentals.md`,
-  `v5/mkdocs/contributor_guide/writing_a_driver.md` and
-  `v5/mkdocs/contributor_guide/async_policy.md` — still describe an earlier v5
-  design with `create()`, `acquire_*()`, `hal::allocator`, `hal::ptr`, pimpl
-  and coroutines, which v5 dropped. See "New-generation (v5) driver pattern"
-  above.
-- `v5/mkdocs/contributor_guide/organization.md` — the library categories still
-  hold, but it lists `libhal-bootstrap`, `strong_ptr` and `async_context`,
-  which v5 doesn't use, and its example requires v4-era library versions.
 - `v5/mkdocs/contributor_guide/architecture.md` — numbered decisions A.1–A.22;
   read the **Amendment** entries (A.21, A.22) for what's actually current,
   since they explicitly supersede earlier struck-through decisions in the
@@ -643,8 +649,6 @@ pages first:
   `error_handling.md` — v4-banner-marked; the general interface-design
   principles (minimal vtable, private virtuals behind public wrappers,
   no data members) still hold, but don't trust version-specific claims.
-- `v5/mkdocs/index.md` (site homepage) — still shows v4-style synchronous,
-  raw-pointer example code; don't copy its example as a v5 pattern.
 
 **Known stubs (no real content yet):**
 `v5/mkdocs/contributor_guide/cpp_library.md`,
