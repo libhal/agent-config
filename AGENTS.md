@@ -119,8 +119,9 @@ hal::exception
 ├── hal::message_size
 ├── hal::not_connected
 ├── hal::out_of_range
-├── hal::unknown
-└── hal::resource_unavailable_try_again   (deprecated)
+├── hal::resource_unavailable_try_again
+├── hal::broken_pipe
+└── hal::unknown
 ```
 
 - `hal::exception` stores a `std::errc` code plus a `void const* instance()`
@@ -156,14 +157,19 @@ preferred):
 2. **Clamp/saturate** — only when the nearest valid value preserves semantic
    intent (motor power clamp: fine; I2C mux port-select clamp: NOT fine,
    since it silently talks to the wrong physical device).
-3. **Throw an `hal::exception`** — reserved for runtime conditions outside
-   programmer control where a catch site has a genuine, non-trivial recovery
-   action. Anti-pattern: a timeout detected deep in a call chain shouldn't
-   propagate as an exception if intermediate frames could swallow it before
-   it reaches code with authority to act.
-4. **Contract/precondition violation** — true programmer-error preconditions
-   default to `std::terminate` with file/line/condition diagnostics, not a
-   catchable exception.
+3. **Throw an `hal::exception`** for everything else. This includes programmer
+   mistakes that can only be found at run time: throw
+   `hal::argument_out_of_domain`, for example for an address the device can't
+   have. A driver never terminates, because only the application knows how to
+   stop safely. If nothing catches the exception, the program still ends.
+
+Conditions that can't be checked, or that cost too much to check, are written
+down as `@pre`. Keep them rare.
+
+An operation that takes too long throws `hal::timed_out`.
+
+[Error Handling Guidelines](https://github.com/libhal/libhal.github.io/blob/main/v5/mkdocs/contributor_guide/error_handling.md)
+explains each step, which exception to choose, and how to clean up.
 
 ## Interface & driver design rules
 
@@ -624,6 +630,10 @@ pages first:
 **Treat as current (v5), read for deep dives:**
 - `v5/mkdocs/contributor_guide/driver_guidelines.md` — the design rules for
   drivers, with the reason for each one
+- `v5/mkdocs/contributor_guide/interface_design.md` — the rules for designing
+  interfaces, with the reason for each one
+- `v5/mkdocs/contributor_guide/error_handling.md` — how to avoid an error, which
+  exception to throw, and when to catch one
 - `v5/mkdocs/contributor_guide/writing_a_driver.md` — how to write a driver
   step by step, with the TMP102 as the example
 - `v5/mkdocs/contributor_guide/style.md` — full style guide (this file's style
@@ -645,10 +655,6 @@ pages first:
   read the **Amendment** entries (A.21, A.22) for what's actually current,
   since they explicitly supersede earlier struck-through decisions in the
   same file (A.4, A.13, A.14, A.17, A.20).
-- `v5/mkdocs/contributor_guide/interface_design.md`, contributor-guide
-  `error_handling.md` — v4-banner-marked; the general interface-design
-  principles (minimal vtable, private virtuals behind public wrappers,
-  no data members) still hold, but don't trust version-specific claims.
 
 **Known stubs (no real content yet):**
 `v5/mkdocs/contributor_guide/cpp_library.md`,
