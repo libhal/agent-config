@@ -408,6 +408,23 @@ Always format via `pre-commit run -a` / clang-format — never hand-format.
   `arm-none-eabi-gcc`; `llvm-toolchain` for Clang with full C++20 modules
   support) are Conan tool-requires selected via **Conan profiles** — never
   referenced directly inside a library's own `conanfile.py`.
+- **Bugs in code we don't control**, such as LLVM, the Arm GNU toolchain or
+  picolibc: fix them with a **patch file** in the recipe of the package that
+  ships them. Don't write recipe code that edits the text, for example with
+  `replace_in_file()`. A patch shows exactly what changes, and it can be
+  proposed to the project that has the bug.
+  - Put it in `patches/`, with the name and version of what it patches, such as
+    `patches/picolibc-23.patch`. If the line numbers differ between versions,
+    add one file per version.
+  - Start the file with a short explanation of the bug.
+  - Apply it with `patch()` from `conan.tools.files`, so that creating the
+    package fails if the patch doesn't fit.
+  - Test it by creating the real package. Archives for Windows can have
+    different line endings.
+  - This is for small changes, such as a few lines of a linker script. For a
+    bigger one, ask the maintainer first.
+  - Example:
+    [llvm-toolchain#69](https://github.com/libhal/llvm-toolchain/pull/69)
 - **Old-generation `conanfile.py` pattern:**
   ```python
   python_requires = "libhal-bootstrap/[>=4.3.0 <5]"
