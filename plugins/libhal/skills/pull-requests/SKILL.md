@@ -39,11 +39,19 @@ Subject format: `<gitmoji> (<keyword>) <version dir> <summary>`, for example
   Keep the title in the format above.
 - **During review, add commits; don't force-push** unless the maintainer
   asks for a rebase. Merge the base branch in to update.
-- **Stacked pull requests:** each one targets the branch below it. After the
-  bottom one squash merges, rebase the next onto the default branch
-  (`git rebase --onto origin/main <old base head> <branch>`), force-push it
-  with `--force-with-lease`, and retarget it to `main`. Ask the maintainer
-  before force-pushing a stack.
+- **A change with several parts must be a stack of pull requests**, one for
+  each part. Use [GitHub's stacks](https://docs.github.com/en/pull-requests/get-started/stacked-prs-quickstart):
+  each pull request targets the branch below it, and is linked to the others.
+  - Create it with `gh stack init`, `gh stack add` and `gh stack submit` (the
+    `github/gh-stack` extension, gh 2.90 or later), or with the "Create stack"
+    option on the website. Setting the base branch alone doesn't link them.
+  - Merge from the bottom up. GitHub then rebases and retargets the rest, so
+    don't do that by hand.
+  - If the stack is out of date, use "Rebase stack" on the website, or
+    `gh stack rebase` and `gh stack push`. This force-pushes the branches, so
+    ask the maintainer first.
+  - All branches must be in the same repo. Stacks don't work from a fork: open
+    those pull requests one at a time.
 - When a change spans repos (an interface rename in libhal plus its
   implementations), open the dependent pull requests together, after the
   upstream release exists, and raise each dependent's version floor to it.

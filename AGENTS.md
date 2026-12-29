@@ -594,9 +594,11 @@ Always format via `pre-commit run -a` / clang-format — never hand-format.
 - **Contribution norms** (from each repo's `CONTRIBUTING.md`): comment
   `.take` on an issue to self-assign (backed by `take.yml`); commit
   messages should follow https://cbea.ms/git-commit/; **PRs should contain
-  a single commit**; PRs should be small and single-feature; each PR should
-  have an associated issue (exceptions for typo/doc fixes or removing
-  unnecessary headers). No CODEOWNERS files exist in this org. No issue/PR
+  a single commit**; PRs should be small and single-feature; **a change with
+  several parts must be a stack of PRs**, one for each part (see the
+  `pull-requests` skill); each PR should have an associated issue, which a
+  stack can share (exceptions for typo/doc fixes or removing unnecessary
+  headers). No CODEOWNERS files exist in this org. No issue/PR
   templates exist either — don't assume any.
 - **Delete merged branches:** after a pull request merges, delete its
   branch and worktree locally and, where GitHub doesn't do it on merge,
