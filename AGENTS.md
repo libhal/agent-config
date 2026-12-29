@@ -591,7 +591,10 @@ Always format via `pre-commit run -a` / clang-format — never hand-format.
     (logic in `ci/.github/scripts/semantic_release.py`, ci#129); older
     repos still use `paulhatch/semantic-version` in their own
     `.github/workflows/semantic-release.yml`, where `(major)` still works.
-- **Contribution norms** (from each repo's `CONTRIBUTING.md`): comment
+- **Contribution norms** (from the shared
+  [`CONTRIBUTING.md`](https://github.com/libhal/.github/blob/main/CONTRIBUTING.md)
+  in `libhal/.github`; `libhal`, `libhal-util`, `libhal.github.io` and `ci`
+  have their own): comment
   `.take` on an issue to self-assign (backed by `take.yml`); commit
   messages should follow https://cbea.ms/git-commit/; **PRs should contain
   a single commit**; PRs should be small and single-feature; **a change with

@@ -5,9 +5,11 @@ description: How libhal commits, pull requests and releases work - commit subjec
 
 # Commits, pull requests and releases
 
-The repos' `CONTRIBUTING.md` files are the base rules: an issue for each
-pull request (except typo and docs fixes), small single-feature pull
-requests, and commit messages per https://cbea.ms/git-commit/.
+The base rules are in the shared
+[`CONTRIBUTING.md`](https://github.com/libhal/.github/blob/main/CONTRIBUTING.md)
+in `libhal/.github`, or in the repo's own `CONTRIBUTING.md` if it has one: an
+issue for each pull request (except typo and docs fixes), small single-feature
+pull requests, and commit messages per https://cbea.ms/git-commit/.
 
 ## Commit subjects drive releases
 
