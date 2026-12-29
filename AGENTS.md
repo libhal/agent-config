@@ -596,8 +596,8 @@ Always format via `pre-commit run -a` / clang-format — never hand-format.
   in `libhal/.github`; `libhal`, `libhal-util`, `libhal.github.io` and `ci`
   have their own): comment
   `.take` on an issue to self-assign (backed by `take.yml`); commit
-  messages should follow https://cbea.ms/git-commit/; **PRs should contain
-  a single commit**; PRs should be small and single-feature; **a change with
+  messages should follow https://cbea.ms/git-commit/; PRs should be small
+  and single-feature, with as many commits as they need; **a change with
   several parts must be a stack of PRs**, one for each part (see the
   `pull-requests` skill); each PR should have an associated issue, which a
   stack can share (exceptions for typo/doc fixes or removing unnecessary
