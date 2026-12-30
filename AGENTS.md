@@ -591,12 +591,17 @@ Always format via `pre-commit run -a` / clang-format — never hand-format.
     (logic in `ci/.github/scripts/semantic_release.py`, ci#129); older
     repos still use `paulhatch/semantic-version` in their own
     `.github/workflows/semantic-release.yml`, where `(major)` still works.
-- **Contribution norms** (from each repo's `CONTRIBUTING.md`): comment
+- **Contribution norms** (from the shared
+  [`CONTRIBUTING.md`](https://github.com/libhal/.github/blob/main/CONTRIBUTING.md)
+  in `libhal/.github`; `libhal`, `libhal-util`, `libhal.github.io` and `ci`
+  have their own): comment
   `.take` on an issue to self-assign (backed by `take.yml`); commit
-  messages should follow https://cbea.ms/git-commit/; **PRs should contain
-  a single commit**; PRs should be small and single-feature; each PR should
-  have an associated issue (exceptions for typo/doc fixes or removing
-  unnecessary headers). No CODEOWNERS files exist in this org. No issue/PR
+  messages should follow https://cbea.ms/git-commit/; PRs should be small
+  and single-feature, with as many commits as they need; **a change with
+  several parts must be a stack of PRs**, one for each part (see the
+  `pull-requests` skill); each PR should have an associated issue, which a
+  stack can share (exceptions for typo/doc fixes or removing unnecessary
+  headers). No CODEOWNERS files exist in this org. No issue/PR
   templates exist either — don't assume any.
 - **Delete merged branches:** after a pull request merges, delete its
   branch and worktree locally and, where GitHub doesn't do it on merge,
