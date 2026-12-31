@@ -168,7 +168,7 @@ down as `@pre`. Keep them rare.
 
 An operation that takes too long throws `hal::timed_out`.
 
-[Error Handling Guidelines](https://github.com/libhal/libhal.github.io/blob/main/v5/mkdocs/contributor_guide/error_handling.md)
+[Error Handling Guidelines](https://github.com/libhal/libhal.github.io/blob/main/v5/mkdocs/contributor_guide/error_handling_guidelines.md)
 explains each step, which exception to choose, and how to clean up.
 
 ## Interface & driver design rules
@@ -630,10 +630,10 @@ pages first:
 **Treat as current (v5), read for deep dives:**
 - `v5/mkdocs/contributor_guide/driver_guidelines.md` — the design rules for
   drivers, with the reason for each one
-- `v5/mkdocs/contributor_guide/interface_design.md` — the rules for designing
-  interfaces, with the reason for each one
-- `v5/mkdocs/contributor_guide/error_handling.md` — how to avoid an error, which
-  exception to throw, and when to catch one
+- `v5/mkdocs/contributor_guide/interface_guidelines.md` — the rules for
+  designing interfaces, with the reason for each one
+- `v5/mkdocs/contributor_guide/error_handling_guidelines.md` — how to avoid an
+  error, which exception to throw, and when to catch one
 - `v5/mkdocs/contributor_guide/writing_a_driver.md` — how to write a driver
   step by step, with the TMP102 as the example
 - `v5/mkdocs/contributor_guide/style.md` — full style guide (this file's style
@@ -642,23 +642,21 @@ pages first:
   (multi-targeted, general, safe/reliable, tested, fast builds, portable,
   explicit-over-implicit, memory safety through ownership, fast/compact,
   minimalist)
-- `v5/mkdocs/contributor_guide/organization.md` — what each repo is for,
+- `v5/mkdocs/contributor_guide/ecosystem.md` — what each repo is for,
   which ones are ready for v5, and which library a new driver goes in
+- `v5/mkdocs/contributor_guide/design_decisions.md` — the most important design
+  decisions of libhal 5, and the reasons for each one
+- `v5/mkdocs/contributor_guide/device_library.md` — how to create a device
+  library from the template
 - `v5/mkdocs/getting_started.md`, `v5/mkdocs/user_guide/fundamentals.md` and
   `v5/mkdocs/user_guide/interfaces.md` — how applications use libhal
 - `v5/mkdocs/user_guide/error_handling.md` — practical guide to the current
   `hal::exception` hierarchy for library *users* (as opposed to the
   contributor-guide decision-hierarchy doc for library *authors*).
 
-**Treat with caution — banner-marked v4/historical, or known-stale:**
-- `v5/mkdocs/contributor_guide/architecture.md` — numbered decisions A.1–A.22;
-  read the **Amendment** entries (A.21, A.22) for what's actually current,
-  since they explicitly supersede earlier struck-through decisions in the
-  same file (A.4, A.13, A.14, A.17, A.20).
-
-**Known stubs (no real content yet):**
-`v5/mkdocs/contributor_guide/cpp_library.md`,
-`v5/mkdocs/contributor_guide/board_library.md`.
+**Treat with caution:**
+- `v5/mkdocs/contributor_guide/board_library.md` — how to create a board
+  library. Its banner lists the parts that will still change.
 
 **Not yet written anywhere:** a single canonical v4→v5 migration guide.
 The v4→v5 differences in this guide were reconstructed by diffing the
